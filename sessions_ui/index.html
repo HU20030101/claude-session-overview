@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>对话总览</title>
+<style>
+:root {
+  --ink: #2a2a2a; --ink-2: #6e6e6e; --ink-3: #9a9a9a;
+  --red: #c8392f; --line: rgba(0,0,0,.075);
+  --font: "HarmonyOS Sans SC", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+  --font-num: "Bahnschrift", "DIN Alternate", "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; overflow: hidden; }
+body {
+  font-family: var(--font); color: var(--ink);
+  display: flex; flex-direction: column;
+  background:
+    radial-gradient(1200px 600px at 50% -10%, #f7f6f3 0%, transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.035'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, #efeeeb 0%, #e7e6e3 100%);
+}
+
+/* 顶栏 */
+.appbar {
+  flex: none; height: 54px; display: flex; align-items: center;
+  padding: 0 16px 0 20px; color: #f3f3f3;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,0) 48%),
+    linear-gradient(180deg, #4a4a4c 0%, #3a3a3c 55%, #2f2f31 100%);
+  border-bottom: 1px solid #1f1f20;
+  box-shadow: 0 1px 0 rgba(255,255,255,.35), 0 3px 10px rgba(0,0,0,.18);
+}
+.appbar .title {
+  font-size: 16px; font-weight: 700; letter-spacing: .6px;
+  text-shadow: 0 1px 1px rgba(0,0,0,.55);
+}
+.appbar .count {
+  margin-left: 12px; font-size: 12px; color: #bdbdbd;
+  text-shadow: 0 1px 1px rgba(0,0,0,.45);
+}
+.appbar .spacer { flex: 1; }
+
+.hbtn {
+  cursor: pointer; margin-left: 10px;
+  padding: 7px 16px; border-radius: 9px;
+  font-family: var(--font); font-size: 13px; font-weight: 700;
+  color: #f2f2f2; border: 1px solid rgba(255,255,255,.16);
+  background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.05));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.25);
+  transition: transform .1s ease, background .15s ease, filter .15s ease;
+}
+.hbtn:hover { filter: brightness(1.15); }
+.hbtn:active { transform: translateY(1px) scale(.99); }
+.hbtn.primary {
+  background: linear-gradient(180deg, #e2584d 0%, #c8392f 55%, #b52e25 100%);
+  border-color: #9e2820;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 3px 8px -2px rgba(180,40,30,.6);
+}
+
+/* 搜索 */
+.searchbar {
+  flex: none; display: flex; align-items: center; gap: 10px;
+  margin: 12px 20px 6px;
+}
+.searchbox {
+  flex: 1; display: flex; align-items: center;
+  height: 38px; padding: 0 14px; border-radius: 10px;
+  background: linear-gradient(180deg, #fbfbfa, #f2f1ef);
+  border: 1px solid rgba(0,0,0,.12);
+  box-shadow: inset 0 2px 5px rgba(0,0,0,.06), inset 0 -1px 0 #fff;
+}
+.searchbox input {
+  flex: 1; border: 0; outline: 0; background: transparent;
+  font-family: var(--font); font-size: 14px; color: var(--ink);
+}
+.searchbox input::placeholder { color: #b3b3b3; }
+.searchbox .ic { color: #a8a8a8; font-size: 14px; margin-right: 8px; }
+
+/* 列表 */
+.scroll { flex: 1; overflow-y: auto; padding: 4px 20px 24px; }
+.day {
+  display: flex; align-items: center; gap: 10px;
+  margin: 14px 2px 8px;
+}
+.day .t {
+  font-size: 12px; font-weight: 700; color: #8b8b8b; letter-spacing: 1px;
+  text-shadow: 0 1px 0 rgba(255,255,255,.85);
+}
+.day .ln { flex: 1; height: 1px; background: rgba(0,0,0,.08); }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 11px; }
+
+/* 卡片 */
+.card {
+  position: relative; display: flex; overflow: hidden;
+  border-radius: 12px; cursor: pointer;
+  background: linear-gradient(180deg, #ffffff 0%, #f5f4f2 100%);
+  border: 1px solid rgba(0,0,0,.09);
+  box-shadow: inset 0 1px 0 #fff, 0 1px 1px rgba(0,0,0,.05),
+              0 6px 16px -6px rgba(0,0,0,.13);
+  transition: transform .14s cubic-bezier(.2,.8,.3,1), box-shadow .14s ease, filter .14s ease;
+}
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: inset 0 1px 0 #fff, 0 2px 3px rgba(0,0,0,.07),
+              0 14px 26px -8px rgba(0,0,0,.2);
+}
+.card:active { transform: translateY(1px) scale(.995); filter: brightness(.99); }
+.card .bar { width: 4px; flex: none; }
+.card .body { flex: 1; padding: 12px 14px 10px; min-width: 0; }
+.card .name {
+  font-size: 14px; font-weight: 600; color: #2c2c2c; line-height: 1.45;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.card .meta {
+  display: flex; align-items: center; gap: 8px; margin-top: 8px;
+  font-size: 11.5px; color: var(--ink-2);
+}
+.card .dot { width: 8px; height: 8px; border-radius: 50%; flex: none;
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.7), 0 1px 1px rgba(0,0,0,.2); }
+.card .folder { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card .when { margin-left: auto; color: var(--ink-3); font-family: var(--font-num); flex: none; }
+
+.card .acts { display: flex; gap: 14px; margin-top: 10px; }
+.card .a {
+  font-size: 11.5px; font-weight: 700; color: #9a9a9a; cursor: pointer;
+  transition: color .12s ease, transform .1s ease;
+}
+.card .a:hover { color: #6b6b6b; }
+.card .a.go { color: #c8392f; }
+.card .a.go:hover { color: #e2584d; }
+.card .a.del:hover { color: #c8392f; }
+.card .a:active { transform: translateY(1px); }
+
+.empty {
+  text-align: center; color: #a5a5a5; font-size: 14px; padding: 60px 0;
+}
+
+/* 弹窗 */
+.mask {
+  position: fixed; inset: 0; background: rgba(0,0,0,.32);
+  display: none; align-items: center; justify-content: center;
+  backdrop-filter: blur(2px);
+}
+.mask.on { display: flex; animation: fadein .18s ease; }
+@keyframes fadein { from { opacity: 0 } to { opacity: 1 } }
+.dialog {
+  width: 400px; max-width: 90vw; border-radius: 14px; overflow: hidden;
+  background: linear-gradient(180deg, #ffffff, #f4f3f1);
+  border: 1px solid rgba(0,0,0,.14);
+  box-shadow: 0 24px 60px -12px rgba(0,0,0,.45), inset 0 1px 0 #fff;
+  animation: pop .2s cubic-bezier(.2,.9,.3,1.1);
+}
+@keyframes pop { from { transform: scale(.94); opacity: 0 } to { transform: none; opacity: 1 } }
+.dialog .h {
+  padding: 15px 18px 8px; font-size: 15px; font-weight: 700; color: #2c2c2c;
+}
+.dialog .b { padding: 4px 18px 14px; font-size: 13px; color: var(--ink-2); line-height: 1.7; }
+.dialog input {
+  width: 100%; padding: 10px 12px; margin-top: 8px;
+  border: 1px solid rgba(0,0,0,.15); border-radius: 9px;
+  background: #fbfbfa; font-family: var(--font); font-size: 14px; color: var(--ink);
+  outline: none; box-shadow: inset 0 2px 4px rgba(0,0,0,.05);
+}
+.dialog .f { display: flex; border-top: 1px solid rgba(0,0,0,.08); }
+.dialog .f button {
+  flex: 1; padding: 13px; border: 0; background: transparent; cursor: pointer;
+  font-family: var(--font); font-size: 14px; font-weight: 700; color: #6b6b6b;
+  transition: background .12s ease;
+}
+.dialog .f button:hover { background: rgba(0,0,0,.03); }
+.dialog .f button + button { border-left: 1px solid rgba(0,0,0,.08); }
+.dialog .f button.ok { color: #c8392f; }
+
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #cfcecb, #bdbcb9);
+  border-radius: 6px; border: 2px solid transparent; background-clip: padding-box;
+}
+</style>
+</head>
+<body>
+
+<header class="appbar">
+  <span class="title">对话总览</span>
+  <span class="count" id="count">读取中…</span>
+  <span class="spacer"></span>
+  <button class="hbtn primary" onclick="newSession()">＋ 新建对话</button>
+  <button class="hbtn" onclick="load()">刷新</button>
+</header>
+
+<div class="searchbar">
+  <div class="searchbox">
+    <span class="ic">🔍</span>
+    <input id="q" placeholder="搜索标题、文件夹…" oninput="render()">
+  </div>
+</div>
+
+<div class="scroll"><div id="list"></div></div>
+
+<div class="mask" id="mask">
+  <div class="dialog">
+    <div class="h" id="dlg-title">改名</div>
+    <div class="b" id="dlg-body"></div>
+    <div class="f">
+      <button onclick="closeDlg()">取消</button>
+      <button class="ok" id="dlg-ok" onclick="dlgConfirm()">确定</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let ALL = [];
+let KEYWORD = '';
+let dlgMode = null, dlgTarget = null;
+
+function esc(s) {
+  return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+}
+
+async function load() {
+  try {
+    const r = await window.pywebview.api.get_sessions();
+    ALL = r.sessions || [];
+    render();
+  } catch (e) {
+    $('list').innerHTML = '<div class="empty">读取失败：' + esc(e) + '</div>';
+  }
+}
+
+function render() {
+  KEYWORD = ($('q').value || '').trim().toLowerCase();
+  const list = ALL.filter(s => {
+    if (!KEYWORD) return true;
+    return (s.title + ' ' + s.folder).toLowerCase().indexOf(KEYWORD) >= 0;
+  });
+  $('count').textContent = KEYWORD
+    ? '找到 ' + list.length + ' 个（共 ' + ALL.length + ' 个）'
+    : ALL.length + ' 个对话 · ' + new Set(ALL.map(s => s.folder)).size + ' 个文件夹';
+
+  const box = $('list');
+  if (!list.length) {
+    box.innerHTML = '<div class="empty">' +
+      (KEYWORD ? '没找到含「' + esc(KEYWORD) + '」的对话' : '还没有对话记录') + '</div>';
+    return;
+  }
+
+  const groups = [];
+  list.forEach(s => {
+    if (!groups.length || groups[groups.length - 1].day !== s.day) {
+      groups.push({ day: s.day, arr: [] });
+    }
+    groups[groups.length - 1].arr.push(s);
+  });
+
+  box.innerHTML = groups.map(g =>
+    '<div class="day"><span class="t">' + esc(g.day) + '</span><span class="ln"></span></div>' +
+    '<div class="grid">' + g.arr.map(cardHTML).join('') + '</div>'
+  ).join('');
+}
+
+function cardHTML(s) {
+  const t = esc(s.title);
+  return '<div class="card" data-id="' + s.id + '" onclick="openSession(\'' + s.id + '\')">' +
+    '<span class="bar" style="background:' + s.color + '"></span>' +
+    '<div class="body">' +
+      '<div class="name">' + t + '</div>' +
+      '<div class="meta">' +
+        '<span class="dot" style="background:' + s.color + '"></span>' +
+        '<span class="folder">' + esc(s.folder) + '</span>' +
+        '<span class="when">' + esc(s.when) + ' · ' + s.msgs + ' 条</span>' +
+      '</div>' +
+      '<div class="acts">' +
+        '<span class="a go" onclick="event.stopPropagation();openSession(\'' + s.id + '\')">继续对话</span>' +
+        '<span class="a" onclick="event.stopPropagation();openRename(\'' + s.id + '\')">改名</span>' +
+        '<span class="a del" onclick="event.stopPropagation();openDelete(\'' + s.id + '\')">删除</span>' +
+      '</div>' +
+    '</div>' +
+  '</div>';
+}
+
+async function openSession(id) {
+  const r = await window.pywebview.api.open_session(id);
+  if (!r.ok) alert('打开失败：' + (r.error || '未知错误'));
+}
+
+async function newSession() {
+  const r = await window.pywebview.api.new_session();
+  if (!r.ok) alert('没能启动新的对话窗口');
+}
+
+function closeDlg() { $('mask').classList.remove('on'); dlgMode = null; dlgTarget = null; }
+
+function openRename(id) {
+  dlgMode = 'rename'; dlgTarget = id;
+  const s = ALL.find(x => x.id === id);
+  $('dlg-title').textContent = '改名';
+  $('dlg-body').innerHTML = '给它起个名字（留空＝恢复自动标题）：' +
+    '<input id="dlg-input" value="' + esc(s && s.renamed ? s.title : '') + '">';
+  $('dlg-ok').textContent = '确定';
+  $('mask').classList.add('on');
+  setTimeout(() => { const i = $('dlg-input'); if (i) { i.focus(); i.select(); } }, 60);
+}
+
+function openDelete(id) {
+  dlgMode = 'delete'; dlgTarget = id;
+  const s = ALL.find(x => x.id === id);
+  $('dlg-title').textContent = '删除对话';
+  $('dlg-body').innerHTML = '把「' + esc(s ? s.title : '') + '」移入回收站？<br>' +
+    '<span style="color:#9a9a9a">文件会挪到 tools\\trash，随时能捞回来。</span>';
+  $('dlg-ok').textContent = '移入回收站';
+  $('mask').classList.add('on');
+}
+
+async function dlgConfirm() {
+  if (!dlgMode || !dlgTarget) return;
+  if (dlgMode === 'rename') {
+    const v = ($('dlg-input') && $('dlg-input').value) || '';
+    await window.pywebview.api.rename(dlgTarget, v);
+  } else if (dlgMode === 'delete') {
+    const r = await window.pywebview.api.delete(dlgTarget);
+    if (!r.ok) alert('删除失败：' + (r.error || ''));
+  }
+  closeDlg();
+  await load();
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeDlg();
+  if (e.key === 'Enter' && $('mask').classList.contains('on')) dlgConfirm();
+});
+
+window.addEventListener('pywebviewready', () => {
+  load();
+});
+</script>
+</body>
+</html>
